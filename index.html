@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OBE CPL Tracker</title>
+<meta name="description" content="Pengukuran ketercapaian CPL berbasis kurikulum OBE.">
+<meta name="theme-color" content="#3B6DF6">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='7' fill='%233B6DF6'/%3E%3Ccircle cx='8' cy='8' r='3' fill='white'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="netbar" class="netbar" hidden aria-hidden="true"></div>
+<div id="boot" class="boot"><div class="spin"></div></div>
+
+<!-- LOGIN -->
+<section id="login" class="login" hidden>
+  <div class="login-hero">
+    <div class="brand-mark"><i class="bi bi-bullseye"></i></div>
+    <h1>Platform Ketercapaian CPL Berbasis Kurikulum OBE</h1>
+    <p>Pengukuran terintegrasi dari komponen asesmen, CPMK, hingga CPL secara otomatis dan dapat ditelusuri.</p>
+  </div>
+  <form class="login-form" onsubmit="doLogin(event)">
+    <h2>Selamat Datang Kembali</h2>
+    <p class="muted">Masuk menggunakan akun yang didaftarkan admin prodi.</p>
+    <div id="loginErr" class="alert-err" hidden role="alert"></div>
+    <label for="em">Alamat email universitas</label>
+    <input id="em" type="text" inputmode="email" autocomplete="username" autocapitalize="none" spellcheck="false" required placeholder="nama@kampus.ac.id">
+    <label for="pw">Kata sandi</label>
+    <input id="pw" type="password" autocomplete="current-password" required>
+    <div style="display:flex;align-items:center;gap:8px"><small id="capsW" hidden style="color:var(--wn)">⚠ Caps Lock aktif</small><button type="button" class="btn-s" style="height:28px;font-size:11px;margin-left:auto" onclick="pwTog(this)" aria-label="Tampilkan kata sandi">Tampilkan</button></div>
+    <label class="chk"><input id="rem" type="checkbox" checked> Ingat sesi saya di perangkat ini</label>
+    <button id="loginBtn" class="btn-p" type="submit">Masuk ke Sistem <i class="bi bi-arrow-right"></i></button>
+    <button type="button" class="btn-s" style="margin-top:8px" onclick="$('actBox').hidden=!$('actBox').hidden"><i class="bi bi-person-check"></i> Aktivasi Akun Baru</button>
+    <div id="actBox" hidden><label for="aId">NIDN / NIM</label><input id="aId" autocomplete="off"><label for="aEm">Email institusi</label><input id="aEm" type="email" autocomplete="email"><label for="aTk">Token aktivasi (6 karakter)</label><input id="aTk" maxlength="6" autocomplete="off" style="text-transform:uppercase"><label for="aPw">Kata sandi baru</label><input id="aPw" type="password" autocomplete="new-password" oninput="pwS(this.value)"><small id="aSt" class="muted"></small><label for="aPw2">Konfirmasi kata sandi</label><input id="aPw2" type="password" autocomplete="new-password"><button type="button" class="btn-p" style="margin-top:8px" onclick="actDoc()">Aktifkan Akun</button></div>
+    <button type="button" class="btn-s" style="margin-top:8px" onclick="$('vfBox').hidden=!$('vfBox').hidden"><i class="bi bi-shield-check"></i> Verifikasi Dokumen Resmi</button>
+    <div id="vfBox" hidden><label for="vfC">Kode verifikasi</label><input id="vfC" placeholder="OBE-2026-XXXXXXXX" maxlength="17" autocomplete="off">
+      <button type="button" class="btn-p" style="margin-top:8px" onclick="vfDoc()">Periksa Keaslian</button><p id="vfR" class="muted" role="status"></p></div>
+  </form>
+  <form id="setupF" class="login-form" hidden onsubmit="doSetup(event)" aria-label="Siapkan aplikasi"></form>
+</section>
+
+<!-- APLIKASI -->
+<div id="app" hidden>
+  <div id="scrim" class="scrim" onclick="toggleNav(false)"></div>
+  <aside id="side" class="side">
+    <div class="side-h"><div class="brand-mark sm"><i class="bi bi-bullseye"></i></div>
+      <div><b>OBE CPL Tracker</b><small id="prodiName"></small></div></div>
+    <nav id="nav" aria-label="Menu utama"></nav>
+  </aside>
+  <div class="main">
+    <header class="top">
+      <button class="ico d-lg" onclick="toggleNav(true)" aria-label="Buka menu"><i class="bi bi-list"></i></button>
+      <div class="crumb" id="crumb"></div>
+      <span class="chip" id="perChip"></span>
+      <button class="ico" onclick="toggleTheme()" aria-label="Ganti tema"><i class="bi bi-moon-stars"></i></button>
+      <div class="who"><div class="av" id="av"></div><div class="who-t"><b id="whoN"></b><small id="whoR"></small></div></div>
+      <button class="ico" onclick="doLogout()" aria-label="Keluar"><i class="bi bi-box-arrow-right"></i></button>
+    </header>
+    <main class="content">
+      <section id="v-dash" class="view"></section>
+      <section id="v-kur" class="view"></section>
+      <section id="v-nilai" class="view"></section>
+      <section id="v-peng" class="view"></section>
+      <section id="v-map" class="view"></section>
+      <section id="v-per" class="view"></section>
+      <section id="v-rtl" class="view"></section>
+      <section id="v-heat" class="view"></section>
+      <section id="v-lap" class="view"></section>
+      <section id="v-log" class="view"></section>
+      <section id="v-dsn" class="view"></section>
+      <section id="v-mhs" class="view"></section>
+      <section id="v-an" class="view"></section>
+      <section id="v-pl" class="view"></section>
+      <section id="v-set" class="view"></section>
+      <section id="v-mk" class="view"></section>
+      <section id="v-komp" class="view"></section>
+      <section id="v-bim" class="view"></section>
+      <section id="v-cap" class="view"></section>
+      <section id="v-pw" class="view"></section>
+    </main>
+  </div>
+</div>
+<div id="toasts" class="toasts" aria-live="polite"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<script async src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script src="js/config.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
